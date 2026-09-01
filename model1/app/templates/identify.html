@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Live Speaker Identification</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 25px;
+            background: #f4f7fb;
+        }
+
+        .card {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin-bottom: 5px;
+        }
+
+        button {
+            padding: 15px 25px;
+            margin: 8px;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        #startButton {
+            background: #222;
+            color: white;
+        }
+
+        #stopButton {
+            background: #ddd;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+        }
+
+        #status {
+            margin: 20px 0;
+            font-size: 18px;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 15px;
+            background: #f1f3f5;
+        }
+
+        .speaker {
+            font-size: 30px;
+            font-weight: bold;
+            margin: 10px;
+        }
+
+        .score {
+            font-size: 22px;
+        }
+
+        .scores {
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .score-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="card">
+
+    <h1>🎙️ Live Speaker Identification</h1>
+
+    <p>
+        Speak normally for a few seconds.
+    </p>
+
+
+    <button
+        id="startButton"
+    >
+        🎤 Start Recording
+    </button>
+
+
+    <button
+        id="stopButton"
+        disabled
+    >
+        ⏹ Stop
+    </button>
+
+
+    <div id="status">
+        Ready.
+    </div>
+
+
+    <div
+        id="result"
+        class="result"
+        style="display:none;"
+    >
+
+        <h2>Result</h2>
+
+        <div
+            id="speaker"
+            class="speaker"
+        ></div>
+
+        <div
+            id="score"
+            class="score"
+        ></div>
+
+        <div
+            id="decision"
+        ></div>
+
+
+        <div class="scores">
+
+            <h3>All Speaker Scores</h3>
+
+            <div id="scoreList"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+let mediaRecorder;
+
+let audioChunks = [];
+
+let stream;
+
+
+const startButton =
+    document.getElementById(
+        "startButton"
+    );
+
+
+const stopButton =
+    document.getElementById(
+        "stopButton"
+    );
+
+
+const status =
+    document.getElementById(
+        "status"
+    );
+
+
+const result =
+    document.getElementById(
+        "result"
+    );
+
+
+startButton.addEventListener(
+    "click",
+    async function() {
+
+        try {
+
+            stream =
+                await navigator.mediaDevices
+                    .getUserMedia({
+                        audio: true
+                    });
+
+
+            audioChunks = [];
+
+
+            mediaRecorder =
+                new MediaRecorder(
+                    stream
+                );
+
+
+            mediaRecorder.ondataavailable =
+                function(event) {
+
+                    if (
+                        event.data.size > 0
+                    ) {
+
+                        audioChunks.push(
+                            event.data
+                        );
+
+                    }
+
+                };
+
+
+            mediaRecorder.onstop =
+                uploadAudio;
+
+
+            mediaRecorder.start();
+
+
+            status.innerText =
+                "🎤 Recording... Speak normally.";
+
+
+            startButton.disabled =
+                true;
+
+
+            stopButton.disabled =
+                false;
+
+
+            result.style.display =
+                "none";
+
+        }
+
+        catch(error) {
+
+            console.error(error);
+
+            status.innerText =
+                "❌ Microphone access failed.";
+
+        }
+
+    }
+);
+
+
+stopButton.addEventListener(
+    "click",
+    function() {
+
+        if (!mediaRecorder) {
+
+            return;
+
+        }
+
+
+        mediaRecorder.stop();
+
+
+        stream.getTracks().forEach(
+            track => track.stop()
+        );
+
+
+        stopButton.disabled =
+            true;
+
+
+        status.innerText =
+            "⏳ Sending audio to laptop...";
+
+    }
+);
+
+
+async function uploadAudio() {
+
+    const audioBlob =
+        new Blob(
+            audioChunks,
+            {
+                type: "audio/webm"
+            }
+        );
+
+
+    const formData =
+        new FormData();
+
+
+    formData.append(
+        "audio",
+        audioBlob,
+        "live_test.webm"
+    );
+
+
+    try {
+
+        status.innerText =
+            "⏳ Running VAD + ECAPA-TDNN...";
+
+
+        const response =
+            await fetch(
+                "/identify/upload",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!data.success) {
+
+            throw new Error(
+                data.message
+            );
+
+        }
+
+
+        showResult(data);
+
+
+    }
+
+    catch(error) {
+
+        console.error(error);
+
+        status.innerText =
+            "❌ Identification failed: "
+            + error.message;
+
+    }
+
+
+    startButton.disabled =
+        false;
+
+}
+
+
+function showResult(data) {
+
+    result.style.display =
+        "block";
+
+
+    status.innerText =
+        "✅ Analysis complete.";
+
+
+    document.getElementById(
+        "speaker"
+    ).innerText =
+        data.speaker || "Unknown";
+
+
+    document.getElementById(
+        "score"
+    ).innerText =
+        "Similarity: "
+        + (
+            data.similarity !== null
+                ? data.similarity.toFixed(4)
+                : "N/A"
+        );
+
+
+    document.getElementById(
+        "decision"
+    ).innerText =
+        "Decision: "
+        + data.decision;
+
+
+    const scoreList =
+        document.getElementById(
+            "scoreList"
+        );
+
+
+    scoreList.innerHTML = "";
+
+
+    const scores =
+        data.scores || {};
+
+
+    Object.entries(scores)
+        .sort(
+            (a, b) => b[1] - a[1]
+        )
+        .forEach(
+            function([speaker, score]) {
+
+                const row =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                row.className =
+                    "score-row";
+
+
+                row.innerHTML =
+                    `<span>${speaker}</span>
+                     <strong>${score.toFixed(4)}</strong>`;
+
+
+                scoreList.appendChild(
+                    row
+                );
+
+            }
+        );
+
+}
+
+</script>
+
+</body>
+
+</html>

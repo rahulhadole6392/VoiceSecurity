@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #0a0a0a;
+    color: #ffffff;
+  }
+  
+  .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .font-serif-italic {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+  }
+
+  .font-display {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+  }
+}
+
+/* Artistic Flair Brutalist & Neon Utilities */
+.brutalist-border {
+  border: 2px solid #222222;
+}
+
+.brutalist-border-zinc {
+  border: 2px solid #27272a;
+}
+
+.brutalist-border-neon {
+  border: 2px solid #e0ff00;
+}
+
+.brutalist-border-orange {
+  border: 2px solid #ff4d00;
+}
+
+.neon-text {
+  color: #e0ff00;
+}
+
+.bg-neon {
+  background-color: #e0ff00;
+}
+
+.text-radical-orange {
+  color: #ff4d00;
+}
+
+.bg-radical-orange {
+  background-color: #ff4d00;
+}
+
+.neon-glow {
+  box-shadow: 0 0 14px rgba(224, 255, 0, 0.4);
+}
+
+.orange-glow {
+  box-shadow: 0 0 14px rgba(255, 77, 0, 0.4);
+}
+
+/* Custom cyber scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}
+
+/* Pulse radar animation */
+@keyframes radar-sweep {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-radar {
+  animation: radar-sweep 4s linear infinite;
+}
+

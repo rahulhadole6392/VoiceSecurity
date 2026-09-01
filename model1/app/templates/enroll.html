@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Voice Enrollment</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 30px;
+            background: #f4f7fb;
+        }
+
+        .card {
+            max-width: 450px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        #languageText {
+            color: #555;
+        }
+
+        #status {
+            margin: 20px;
+            font-size: 18px;
+        }
+
+        button {
+            padding: 15px 25px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 8px;
+        }
+
+        #recordButton {
+            background: #222;
+            color: white;
+        }
+
+        #stopButton {
+            background: #ddd;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="card">
+
+    <h1>Voice Enrollment</h1>
+
+    <h2>{{ speaker_name }}</h2>
+
+    {% if language %}
+        <p id="languageText">
+            Language: {{ language }}
+        </p>
+    {% endif %}
+
+    <p id="sampleText">
+        Recording 1 of 3
+    </p>
+
+    <p id="status">
+        Press Start when ready.
+    </p>
+
+    <button
+        id="recordButton"
+        onclick="startRecording()"
+    >
+        🎤 Start Recording
+    </button>
+
+    <button
+        id="stopButton"
+        onclick="stopRecording()"
+        disabled
+    >
+        ⏹ Stop
+    </button>
+
+</div>
+
+
+<script>
+
+let mediaRecorder;
+
+let audioChunks = [];
+
+let currentSample = 1;
+
+let stream;
+
+
+/*
+    Flask tells us whether this is
+    normal enrollment or Hindi enrollment.
+*/
+
+const language =
+    "{{ language|default('English') }}";
+
+
+/*
+    Select the correct upload URL.
+*/
+
+let uploadURL;
+
+
+if (language === "Hindi") {
+
+    uploadURL =
+        "/multilingual/{{ speaker_code }}/hindi/upload";
+
+}
+else {
+
+    uploadURL =
+        "/enroll/{{ speaker_code }}/upload";
+
+}
+
+
+console.log(
+    "Language:",
+    language
+);
+
+console.log(
+    "Upload URL:",
+    uploadURL
+);
+
+
+async function startRecording() {
+
+    try {
+
+        stream =
+            await navigator.mediaDevices
+                .getUserMedia({
+                    audio: true
+                });
+
+
+        audioChunks = [];
+
+
+        mediaRecorder =
+            new MediaRecorder(
+                stream
+            );
+
+
+        mediaRecorder.ondataavailable =
+            function(event) {
+
+                if (event.data.size > 0) {
+
+                    audioChunks.push(
+                        event.data
+                    );
+
+                }
+
+            };
+
+
+        mediaRecorder.onstop =
+            uploadRecording;
+
+
+        mediaRecorder.start();
+
+
+        document.getElementById(
+            "status"
+        ).innerText =
+            "🎤 Recording... Speak normally.";
+
+
+        document.getElementById(
+            "recordButton"
+        ).disabled = true;
+
+
+        document.getElementById(
+            "stopButton"
+        ).disabled = false;
+
+    }
+
+    catch(error) {
+
+        console.error(error);
+
+        document.getElementById(
+            "status"
+        ).innerText =
+            "❌ Microphone access failed.";
+
+    }
+
+}
+
+
+function stopRecording() {
+
+    if (!mediaRecorder) {
+
+        return;
+
+    }
+
+
+    mediaRecorder.stop();
+
+
+    stream.getTracks().forEach(
+        track => track.stop()
+    );
+
+
+    document.getElementById(
+        "stopButton"
+    ).disabled = true;
+
+
+    document.getElementById(
+        "status"
+    ).innerText =
+        "Uploading recording...";
+
+}
+
+
+async function uploadRecording() {
+
+    const audioBlob =
+        new Blob(
+            audioChunks,
+            {
+                type: "audio/webm"
+            }
+        );
+
+
+    const formData =
+        new FormData();
+
+
+    formData.append(
+        "audio",
+        audioBlob,
+        `sample_${currentSample}.webm`
+    );
+
+
+    formData.append(
+        "sample",
+        currentSample
+    );
+
+
+    try {
+
+        const response =
+            await fetch(
+                uploadURL,
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (!result.success) {
+
+            throw new Error(
+                result.message
+            );
+
+        }
+
+
+        if (currentSample < 3) {
+
+            currentSample++;
+
+
+            document.getElementById(
+                "sampleText"
+            ).innerText =
+                `Recording ${currentSample} of 3`;
+
+
+            document.getElementById(
+                "status"
+            ).innerText =
+                "✅ Saved. Press Start for the next recording.";
+
+
+            document.getElementById(
+                "recordButton"
+            ).disabled = false;
+
+        }
+
+        else {
+
+            document.getElementById(
+                "sampleText"
+            ).innerText =
+                "Enrollment Complete";
+
+
+            document.getElementById(
+                "status"
+            ).innerText =
+                "✅ All 3 recordings have been saved!";
+
+
+            document.getElementById(
+                "recordButton"
+            ).disabled = true;
+
+        }
+
+    }
+
+    catch(error) {
+
+        console.error(error);
+
+
+        document.getElementById(
+            "status"
+        ).innerText =
+            "❌ Upload failed.";
+
+
+        document.getElementById(
+            "recordButton"
+        ).disabled = false;
+
+    }
+
+}
+
+</script>
+
+</body>
+
+</html>

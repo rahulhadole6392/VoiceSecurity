@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Voice Security</title>
+
+</head>
+
+
+<body>
+
+    <h1>Voice Security</h1>
+
+    <p>Phone microphone test</p>
+
+    <button id="startButton">
+        Start Recording
+    </button>
+
+    <button id="stopButton" disabled>
+        Stop Recording
+    </button>
+
+    <p id="status">
+        Ready
+    </p>
+
+
+    <script>
+
+        const startButton =
+            document.getElementById("startButton");
+
+        const stopButton =
+            document.getElementById("stopButton");
+
+        const status =
+            document.getElementById("status");
+
+
+        let mediaRecorder;
+        let audioChunks = [];
+
+
+        // =====================================
+        // START RECORDING
+        // =====================================
+
+        startButton.onclick = async function () {
+
+            try {
+
+                const stream =
+                    await navigator.mediaDevices
+                        .getUserMedia({
+                            audio: true
+                        });
+
+
+                audioChunks = [];
+
+
+                mediaRecorder =
+                    new MediaRecorder(stream);
+
+
+                mediaRecorder.ondataavailable =
+                    function (event) {
+
+                        if (event.data.size > 0) {
+
+                            audioChunks.push(
+                                event.data
+                            );
+
+                        }
+
+                    };
+
+
+                mediaRecorder.onstop =
+                    async function () {
+
+                        status.textContent =
+                            "Sending audio to laptop...";
+
+
+                        const audioBlob =
+                            new Blob(
+                                audioChunks,
+                                {
+                                    type:
+                                        mediaRecorder.mimeType
+                                }
+                            );
+
+
+                        const formData =
+                            new FormData();
+
+
+                        formData.append(
+                            "audio",
+                            audioBlob,
+                            "phone_audio.webm"
+                        );
+
+
+                        const response =
+                            await fetch(
+                                "/upload",
+                                {
+                                    method: "POST",
+                                    body: formData
+                                }
+                            );
+
+
+                        const result =
+                            await response.text();
+
+
+                        status.textContent =
+                            result;
+
+
+                        stream
+                            .getTracks()
+                            .forEach(
+                                track =>
+                                    track.stop()
+                            );
+
+                    };
+
+
+                mediaRecorder.start();
+
+
+                startButton.disabled = true;
+                stopButton.disabled = false;
+
+
+                status.textContent =
+                    "🎤 Recording...";
+
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                status.textContent =
+                    "Microphone access failed: "
+                    + error.message;
+
+            }
+
+        };
+
+
+        // =====================================
+        // STOP RECORDING
+        // =====================================
+
+        stopButton.onclick = function () {
+
+            mediaRecorder.stop();
+
+            startButton.disabled = false;
+            stopButton.disabled = true;
+
+            status.textContent =
+                "Processing...";
+
+        };
+
+    </script>
+
+</body>
+
+</html>

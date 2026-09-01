@@ -1,0 +1,34 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Node
+node_modules/
+frontend/node_modules/
+
+# Build output
+dist/
+build/
+
+# Temporary audio / recordings
+model1/data/live_identification/
+model1/data/phone/
+model1/data/phone_enrollment/
+
+# Python temporary files
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# TLS development certificates
+*.crt
+*.key
