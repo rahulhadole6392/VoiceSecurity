@@ -12,14 +12,15 @@ from speechbrain.inference.speaker import EncoderClassifier
 # SETTINGS
 # ==========================================
 
-PROFILE_FOLDER = "embeddings/multilingual"
+MODEL1_FOLDER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROFILE_FOLDER = os.path.join(MODEL1_FOLDER, "embeddings", "multilingual")
 
 if len(sys.argv) < 2:
     raise RuntimeError(
         "Usage: python -m tests.identify_multilingual <audio_file>"
     )
 
-TEST_AUDIO = sys.argv[1]
+TEST_AUDIO = os.path.abspath(sys.argv[1])
 
 THRESHOLD = 0.45
 REQUIRED_MARGIN = 0.05
