@@ -321,6 +321,8 @@ if (
 
 
         const isIdentified =
+          result.decision === 'VERIFIED' ||
+          result.decision?.startsWith('VERIFIED') ||
           result.decision === 'IDENTIFIED' ||
           result.decision?.startsWith('IDENTIFIED');
 

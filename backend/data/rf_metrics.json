@@ -1,0 +1,29 @@
+{
+  "trained_at": "2026-12-29T07:43:53.673402+00:00",
+  "cv_strategy": "StratifiedGroupKFold",
+  "n_real_clips": 12,
+  "n_fake_clips": 19,
+  "n_real_windows": 68,
+  "n_fake_windows": 144,
+  "n_features": 76,
+  "n_estimators": 400,
+  "cv_folds": 5,
+  "cv_accuracy": 0.9858,
+  "cv_roc_auc": 0.9993,
+  "cv_precision": 0.9862,
+  "cv_recall": 0.9931,
+  "clip_cv_accuracy": 1.0,
+  "clip_cv_roc_auc": 1.0,
+  "confusion_matrix": [
+    [
+      66,
+      2
+    ],
+    [
+      1,
+      143
+    ]
+  ],
+  "n_real_files": 12,
+  "n_fake_files": 19
+}

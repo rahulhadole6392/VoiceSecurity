@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B1120" />
+  <title>VOICE.DEF MOBILE TAP</title>
+  <style>
+    :root {
+      --bg: #0B1120;
+      --card: #1E293B;
+      --card-deep: #0F172A;
+      --border: #334155;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --accent: #38BDF8;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --crimson: #EF4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #13203A 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 32px;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 16px 24px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text);
+    }
+
+    .brand-title span {
+      color: var(--accent);
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--card-deep);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .conn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    .conn-pill.online {
+      color: #D1FAE5;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .conn-pill.online .conn-dot {
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .conn-pill.offline .conn-dot {
+      background: var(--crimson);
+      box-shadow: 0 0 8px var(--crimson);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--card-deep);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #04101C;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Tactile Record Button */
+    .tap-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 8px 12px;
+      gap: 14px;
+    }
+
+    .tap-ring-wrap {
+      position: relative;
+      width: 178px;
+      height: 178px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pulse-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.35);
+      pointer-events: none;
+      transition: border-color 0.2s;
+    }
+
+    .recording .pulse-ring {
+      border-color: var(--crimson);
+      animation: pulseRing 1.15s ease-out infinite;
+    }
+
+    .analyzing .pulse-ring {
+      border-color: var(--amber);
+      animation: spinDash 1.4s linear infinite;
+      border-style: dashed;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.96); opacity: 0.9; }
+      100% { transform: scale(1.24); opacity: 0; }
+    }
+
+    @keyframes spinDash {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .tap-btn {
+      width: 152px;
+      height: 152px;
+      border-radius: 50%;
+      border: 3px solid rgba(56, 189, 248, 0.7);
+      background: radial-gradient(circle at 35% 30%, #1D4ED8 0%, #0F2744 65%, #091326 100%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.25), inset 0 2px 10px rgba(255, 255, 255, 0.14);
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .tap-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .tap-btn:disabled {
+      opacity: 0.78;
+      cursor: wait;
+    }
+
+    .recording .tap-btn {
+      border-color: var(--crimson);
+      background: radial-gradient(circle at 35% 30%, #DC2626 0%, #7F1D1D 70%, #3B0707 100%);
+      box-shadow: 0 0 32px rgba(239, 68, 68, 0.45);
+    }
+
+    .tap-btn .mic-glyph {
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .tap-btn .tap-label {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .tap-btn .countdown {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .recording .tap-btn .countdown {
+      color: #FEE2E2;
+    }
+
+    /* RMS Volume Meter */
+    .meter-wrap {
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 10px;
+      background: var(--card-deep);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--accent), var(--amber), var(--crimson));
+      transition: width 60ms linear;
+    }
+
+    .meter-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Upload fallback */
+    .upload-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+
+    .upload-btn input {
+      display: none;
+    }
+
+    /* Controls */
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    details.controls-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    details.controls-box summary {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    details.controls-box summary::after {
+      content: "▾";
+      color: var(--accent);
+      font-size: 14px;
+    }
+
+    details.controls-box[open] summary::after {
+      content: "▴";
+    }
+
+    .controls-inner {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: var(--card-deep);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+    }
+
+    .org-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .org-btn {
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card-deep);
+      color: var(--muted);
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .org-btn.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-deep);
+      color: var(--muted);
+      cursor: pointer;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .chip.active {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--amber);
+      color: #FEF3C7;
+    }
+
+    /* Status banner */
+    .status-msg {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: var(--card-deep);
+      color: var(--text);
+    }
+
+    .status-msg.show { display: block; }
+    .status-msg.error { border-color: var(--crimson); color: #FECACA; background: rgba(239, 68, 68, 0.12); }
+    .status-msg.ok { border-color: var(--emerald); color: #D1FAE5; background: rgba(16, 185, 129, 0.14); }
+
+    /* Verdict Card */
+    .verdict {
+      display: none;
+      border-width: 2px;
+    }
+
+    .verdict.show { display: block; }
+    .verdict.risk-LOW { border-color: var(--emerald); }
+    .verdict.risk-MEDIUM { border-color: var(--amber); }
+    .verdict.risk-HIGH { border-color: var(--crimson); }
+
+    .verdict-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .gauge-box {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      flex-shrink: 0;
+    }
+
+    .gauge-box svg {
+      transform: rotate(-90deg);
+      width: 92px;
+      height: 92px;
+    }
+
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-score {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .gauge-sub {
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .risk-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .risk-LOW .risk-badge { background: rgba(16, 185, 129, 0.2); color: #6EE7B7; }
+    .risk-MEDIUM .risk-badge { background: rgba(245, 158, 11, 0.2); color: #FCD34D; }
+    .risk-HIGH .risk-badge { background: rgba(239, 68, 68, 0.22); color: #FCA5A5; }
+
+    .verdict-summary {
+      font-size: 12px;
+      color: #CBD5E1;
+      line-height: 1.4;
+    }
+
+    .v-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .v-tile {
+      background: var(--card-deep);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+    }
+
+    .v-tile.full {
+      grid-column: 1 / -1;
+    }
+
+    .v-k {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .v-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .v-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .anomaly-list {
+      margin: 4px 0 0;
+      padding-left: 16px;
+      font-size: 12px;
+      color: #E2E8F0;
+      line-height: 1.45;
+    }
+
+    .action-box {
+      background: rgba(15, 23, 42, 0.9);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
+    .risk-HIGH .action-box { border-left-color: var(--crimson); }
+    .risk-MEDIUM .action-box { border-left-color: var(--amber); }
+    .risk-LOW .action-box { border-left-color: var(--emerald); }
+
+    .privacy-footer {
+      margin-top: 12px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6EE7B7;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .enroll-confirm {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--emerald);
+      color: #D1FAE5;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .enroll-confirm.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-title">VOICE.DEF <span>MOBILE TAP</span></div>
+        <div class="brand-sub" id="modelStatusLine">Checking engine telemetry...</div>
+      </div>
+      <div class="conn-pill" id="connPill">
+        <span class="conn-dot"></span>
+        <span id="connText">SYNCING</span>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabVerifyBtn" type="button">Tap &amp; Verify</button>
+      <button class="tab-btn" id="tabEnrollBtn" type="button">Live Enroll</button>
+    </div>
+
+    <!-- TAB 1: TAP & VERIFY -->
+    <section class="panel active" id="panelVerify">
+      <div class="card">
+        <div class="tap-stage" id="verifyStage">
+          <div class="tap-ring-wrap">
+            <div class="pulse-ring"></div>
+            <button class="tap-btn" id="verifyRecordBtn" type="button">
+              <span class="mic-glyph" id="verifyGlyph">&#127908;</span>
+              <span class="tap-label" id="verifyLabel">Tap to Record<br />(5s)</span>
+              <span class="countdown" id="verifyCountdown">5.0s</span>
+            </button>
+          </div>
+
+          <div class="meter-wrap">
+            <div class="meter-track"><div class="meter-fill" id="verifyMeter"></div></div>
+            <div class="meter-meta">
+              <span>MIC RMS LEVEL</span>
+              <span id="verifyMime">MIME: auto</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="upload-row">
+          <label class="upload-btn">
+            <span>&#128193; Or Upload Audio Clip</span>
+            <input type="file" id="verifyFileInput" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm" />
+          </label>
+        </div>
+
+        <div class="status-msg" id="verifyStatus"></div>
+      </div>
+
+      <details class="controls-box" open>
+        <summary>Verification Context Controls</summary>
+        <div class="controls-inner">
+          <div class="field">
+            <label for="claimedIdentity">Claimed Identity</label>
+            <select id="claimedIdentity">
+              <option value="">Auto-Detect (Any Enrolled Speaker)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Org Profile</label>
+            <div class="org-grid" id="orgProfileGroup">
+              <button type="button" class="org-btn" data-org="bank">bank</button>
+              <button type="button" class="org-btn active" data-org="enterprise">enterprise</button>
+              <button type="button" class="org-btn" data-org="consumer">consumer</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Call Context Flags</label>
+            <div class="chips" id="contextChips">
+              <button type="button" class="chip" data-flag="unknown_caller">unknown_caller</button>
+              <button type="button" class="chip" data-flag="urgent_money_otp">urgent_money_otp</button>
+              <button type="button" class="chip" data-flag="odd_hour">odd_hour</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- High-contrast Verdict Card -->
+      <div class="card verdict" id="verdictCard">
+        <div class="verdict-top">
+          <div class="gauge-box">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="#0F172A" stroke-width="10"></circle>
+              <circle id="gaugeArc" cx="50" cy="50" r="42" fill="none" stroke="#10B981" stroke-width="10"
+                stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
+            </svg>
+            <div class="gauge-center">
+              <div class="gauge-score" id="verdictScore">0</div>
+              <div class="gauge-sub">RISK</div>
+            </div>
+          </div>
+          <div>
+            <div class="risk-badge" id="verdictRiskBadge">LOW RISK</div>
+            <div class="verdict-summary" id="verdictSummary"></div>
+          </div>
+        </div>
+
+        <div class="v-grid">
+          <div class="v-tile">
+            <div class="v-k">WHO</div>
+            <div class="v-val" id="verdictWhoName">-</div>
+            <div class="v-sub" id="verdictWhoMeta">-</div>
+          </div>
+          <div class="v-tile">
+            <div class="v-k">WHETHER</div>
+            <div class="v-val" id="verdictSynth">-</div>
+            <div class="v-sub" id="verdictEngine">-</div>
+          </div>
+          <div class="v-tile full">
+            <div class="v-k">WHY (Top Acoustic Anomalies)</div>
+            <ul class="anomaly-list" id="verdictWhyList"></ul>
+          </div>
+        </div>
+
+        <div class="action-box">
+          <div class="v-k">Action Protocol</div>
+          <div class="v-sub" style="color:#F8FAFC;font-weight:700;font-size:12.5px;" id="verdictAction">-</div>
+          <div class="v-sub" style="color:#FCA5A5;font-weight:600;display:none;" id="verdictWarning"></div>
+        </div>
+
+        <div class="privacy-footer" id="privacyFooter">
+          Raw audio purged from RAM (0 clips stored)
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE ENROLL -->
+    <section class="panel" id="panelEnroll">
+      <div class="card">
+        <div class="section-title">
+          <span>New Live Speaker Voiceprint</span>
+          <span style="color:var(--accent);">ECAPA-TDNN</span>
+        </div>
+
+        <div class="controls-inner" style="margin-top:4px;">
+          <div class="field">
+            <label for="enrollName">Speaker Name</label>
+            <input type="text" id="enrollName" placeholder="e.g. Rahul" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="enrollRole">Role</label>
+            <input type="text" id="enrollRole" value="Live Demo Guest" />
+          </div>
+          <div class="field">
+            <label for="enrollDept">Department</label>
+            <input type="text" id="enrollDept" value="Stage Verification" />
+          </div>
+        </div>
+
+        <div class="tap-stage" id="enrollStage" style="margin-top:10px;">
+          <div class="tap-ring-wrap">
+            <div class="pulse-ring"></div>
+            <button class="tap-btn" id="enrollRecordBtn" type="button">
+              <span class="mic-glyph">&#128100;</span>
+              <span class="tap-label" id="enrollLabel">Record 5s<br />Voiceprint</span>
+              <span class="countdown" id="enrollCountdown">5.0s</span>
+            </button>
+          </div>
+          <div class="meter-wrap">
+            <div class="meter-track"><div class="meter-fill" id="enrollMeter"></div></div>
+            <div class="meter-meta">
+              <span>ENROLL MIC LEVEL</span>
+              <span>16 kHz Centroid</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="upload-row">
+          <label class="upload-btn">
+            <span>&#128193; Or Enroll From Audio File</span>
+            <input type="file" id="enrollFileInput" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm" />
+          </label>
+        </div>
+
+        <label style="display:flex;align-items:flex-start;gap:9px;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--card-deep);border:1px solid var(--border);font-size:12px;color:#CBD5E1;cursor:pointer;">
+          <input type="checkbox" id="enrollConsent" style="margin-top:2px;width:16px;height:16px;accent-color:var(--accent);flex-shrink:0;" />
+          <span>I consent to store my voiceprint for this live demo</span>
+        </label>
+
+        <div class="status-msg" id="enrollStatus"></div>
+        <div class="enroll-confirm" id="enrollConfirm">
+          <div id="enrollConfirmText"></div>
+          <button type="button" id="deleteVoiceprintBtn" style="margin-top:10px;padding:8px 14px;border-radius:9px;border:1px solid var(--crimson);background:rgba(239,68,68,0.16);color:#FECACA;font-size:12px;font-weight:700;cursor:pointer;">
+            Delete My Voiceprint
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const RECORD_DURATION_MS = 5000;
+      let selectedOrg = "enterprise";
+      let isBusy = false;
+
+      const el = (id) => document.getElementById(id);
+
+      // MIME negotiation for Android Chrome + iPhone Safari
+      function pickSupportedMime() {
+        const candidates = [
+          "audio/webm;codecs=opus",
+          "audio/webm",
+          "audio/mp4"
+        ];
+        if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
+          return "";
+        }
+        for (const m of candidates) {
+          if (MediaRecorder.isTypeSupported(m)) return m;
+        }
+        return "";
+      }
+
+      function extForMime(mime) {
+        if (!mime) return "webm";
+        if (mime.includes("mp4")) return "m4a";
+        if (mime.includes("ogg")) return "ogg";
+        return "webm";
+      }
+
+      function setStatus(targetId, text, kind) {
+        const node = el(targetId);
+        if (!text) {
+          node.className = "status-msg";
+          node.textContent = "";
+          return;
+        }
+        node.textContent = text;
+        node.className = "status-msg show" + (kind ? " " + kind : "");
+      }
+
+      // Tabs
+      el("tabVerifyBtn").addEventListener("click", () => {
+        el("tabVerifyBtn").classList.add("active");
+        el("tabEnrollBtn").classList.remove("active");
+        el("panelVerify").classList.add("active");
+        el("panelEnroll").classList.remove("active");
+      });
+
+      el("tabEnrollBtn").addEventListener("click", () => {
+        el("tabEnrollBtn").classList.add("active");
+        el("tabVerifyBtn").classList.remove("active");
+        el("panelEnroll").classList.add("active");
+        el("panelVerify").classList.remove("active");
+      });
+
+      // Org profile buttons
+      el("orgProfileGroup").addEventListener("click", (e) => {
+        const btn = e.target.closest(".org-btn");
+        if (!btn) return;
+        selectedOrg = btn.dataset.org;
+        document.querySelectorAll(".org-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+
+      // Context toggle chips
+      el("contextChips").addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        chip.classList.toggle("active");
+      });
+
+      function getSelectedContextFlags() {
+        return Array.from(document.querySelectorAll("#contextChips .chip.active"))
+          .map((c) => c.dataset.flag);
+      }
+
+      // Health & Speakers sync
+      async function refreshHealth() {
+        try {
+          const res = await fetch("/health", { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const count = (data.enrolled_speakers || []).length;
+          const m = data.models || {};
+          const activeTags = [];
+          if (m.model1_ecapa) activeTags.push("ECAPA");
+          if (m.model2_rf) activeTags.push("RF-400");
+          if (m.dsp_forensics) activeTags.push("DSP");
+
+          el("connPill").className = "conn-pill online";
+          el("connText").textContent = "LIVE · " + count;
+          el("modelStatusLine").textContent =
+            (activeTags.length ? activeTags.join(" + ") : "Warming") +
+            " · " + count + " speaker" + (count === 1 ? "" : "s");
+        } catch {
+          el("connPill").className = "conn-pill offline";
+          el("connText").textContent = "OFFLINE";
+          el("modelStatusLine").textContent = "Cannot reach Flask backend";
+        }
+      }
+
+      async function refreshSpeakers() {
+        try {
+          const res = await fetch("/api/speakers", { cache: "no-store" });
+          if (!res.ok) return;
+          const speakers = await res.json();
+          const sel = el("claimedIdentity");
+          const prev = sel.value;
+          sel.innerHTML = '<option value="">Auto-Detect (Any Enrolled Speaker)</option>';
+          (speakers || []).forEach((s) => {
+            const opt = document.createElement("option");
+            opt.value = s.name;
+            opt.textContent = s.name + (s.role ? " (" + s.role + ")" : "");
+            sel.appendChild(opt);
+          });
+          if (prev) sel.value = prev;
+        } catch {}
+      }
+
+      // Generic 5-second recorder with Web Audio RMS meter
+      async function captureFiveSeconds(opts) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("Microphone API unavailable. Open via HTTPS (cloudflared) or use file upload.");
+        }
+        const stage = el(opts.stageId);
+        const countdownEl = el(opts.countdownId);
+        const meterEl = el(opts.meterId);
+        const mimeType = pickSupportedMime();
+        if (opts.mimeLabelId) {
+          el(opts.mimeLabelId).textContent = "MIME: " + (mimeType || "default");
+        }
+
+        let stream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false
+            }
+          });
+        } catch (constraintErr) {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        }
+
+        let audioCtx = null;
+        let rafId = null;
+        let timerId = null;
+        const chunks = [];
+
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioCtx();
+          const src = audioCtx.createMediaStreamSource(stream);
+          const analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          src.connect(analyser);
+          const samples = new Uint8Array(analyser.fftSize);
+
+          const drawMeter = () => {
+            rafId = requestAnimationFrame(drawMeter);
+            analyser.getByteTimeDomainData(samples);
+            let sum = 0;
+            for (let i = 0; i < samples.length; i++) {
+              const v = (samples[i] - 128) / 128;
+              sum += v * v;
+            }
+            const rms = Math.sqrt(sum / samples.length);
+            const pct = Math.min(100, Math.round(rms * 260));
+            meterEl.style.width = pct + "%";
+          };
+          drawMeter();
+
+          const recorder = mimeType
+            ? new MediaRecorder(stream, { mimeType })
+            : new MediaRecorder(stream);
+
+          const blob = await new Promise((resolve, reject) => {
+            recorder.ondataavailable = (ev) => {
+              if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+            };
+            recorder.onerror = () => reject(new Error("Recording error occurred."));
+            recorder.onstop = () => {
+              const finalMime = recorder.mimeType || mimeType || "audio/webm";
+              resolve(new Blob(chunks, { type: finalMime }));
+            };
+
+            recorder.start();
+            stage.classList.add("recording");
+            const started = performance.now();
+
+            timerId = setInterval(() => {
+              const left = Math.max(0, RECORD_DURATION_MS - (performance.now() - started));
+              countdownEl.textContent = (left / 1000).toFixed(1) + "s";
+            }, 100);
+
+            setTimeout(() => {
+              if (recorder.state === "recording") recorder.stop();
+            }, RECORD_DURATION_MS);
+          });
+
+          const finalMime = blob.type || mimeType || "audio/webm";
+          return { blob, filename: "mobile_tap_" + Date.now() + "." + extForMime(finalMime) };
+        } finally {
+          stage.classList.remove("recording");
+          if (rafId) cancelAnimationFrame(rafId);
+          if (timerId) clearInterval(timerId);
+          meterEl.style.width = "0%";
+          countdownEl.textContent = "5.0s";
+          stream.getTracks().forEach((t) => t.stop());
+          if (audioCtx && audioCtx.state !== "closed") {
+            audioCtx.close().catch(() => {});
+          }
+        }
+      }
+
+      function renderVerdict(rec) {
+        const risk = rec.riskResult || {};
+        const level = (risk.overallRisk || "LOW").toUpperCase();
+        const score = Math.max(0, Math.min(100, Math.round(Number(risk.riskScore || 0))));
+        const card = el("verdictCard");
+        card.className = "card verdict show risk-" + level;
+
+        const circ = 263.89;
+        const arc = el("gaugeArc");
+        arc.style.strokeDashoffset = String(circ * (1 - score / 100));
+        arc.style.stroke = level === "HIGH" ? "#EF4444" : (level === "MEDIUM" ? "#F59E0B" : "#10B981");
+
+        el("verdictScore").textContent = String(score);
+        el("verdictRiskBadge").textContent = level + " RISK";
+        el("verdictSummary").textContent = risk.summaryExplanation || "";
+
+        // WHO
+        const spk = rec.speakerResult || {};
+        el("verdictWhoName").textContent = spk.referenceSpeakerName || rec.targetIdentityClaimed || "Unknown";
+        el("verdictWhoMeta").textContent =
+          (spk.speakerMatchScore != null ? Number(spk.speakerMatchScore).toFixed(1) + "% match · " : "") +
+          (spk.verificationStatus || "NO_REFERENCE");
+
+        // WHETHER
+        const df = rec.deepfakeResult || {};
+        el("verdictSynth").textContent = Number(df.syntheticProbability || 0).toFixed(1) + "% Synthetic";
+        el("verdictEngine").textContent = (df.modelInfo && df.modelInfo.engineName) || "DSP Forensics";
+
+        // WHY (top 2-3 detected anomalies)
+        const whyList = el("verdictWhyList");
+        whyList.innerHTML = "";
+        const detected = ((df.indicators) || []).filter((i) => i.detected).slice(0, 3);
+        if (detected.length) {
+          detected.forEach((ind) => {
+            const li = document.createElement("li");
+            li.textContent = ind.name + ": " + ind.metricValue + " (normal " + ind.normalThreshold + ")";
+            whyList.appendChild(li);
+          });
+        } else {
+          const li = document.createElement("li");
+          li.textContent = "All 6 acoustic forensic indicators within normal organic bounds.";
+          whyList.appendChild(li);
+        }
+
+        // Action Protocol
+        const act = risk.recommendedAction || {};
+        el("verdictAction").textContent = act.primaryAction || "Continue standard verification.";
+        const warn = el("verdictWarning");
+        if (act.urgentWarning) {
+          warn.textContent = act.urgentWarning;
+          warn.style.display = "block";
+        } else {
+          warn.style.display = "none";
+        }
+
+        const purged = rec.audioPurgedMs != null ? " · " + rec.audioPurgedMs + "ms" : "";
+        el("privacyFooter").textContent = "Raw audio purged from RAM (0 clips stored)" + purged;
+      }
+
+      async function submitVerify(audioBlob, filename) {
+        const stage = el("verifyStage");
+        stage.classList.add("analyzing");
+        el("verifyRecordBtn").disabled = true;
+        el("verifyLabel").innerHTML = "Analyzing<br/>Audio...";
+        setStatus("verifyStatus", "Running ECAPA-TDNN + DSP/RF forensics in RAM...", "");
+
+        try {
+          const fd = new FormData();
+          fd.append("audio_file", audioBlob, filename);
+          fd.append("org_profile", selectedOrg);
+          fd.append("source", "mobile");
+          fd.append("context_flags", JSON.stringify(getSelectedContextFlags()));
+          const claimed = el("claimedIdentity").value;
+          if (claimed) {
+            fd.append("claimed_identity", claimed);
+            fd.append("reference_speaker_id", claimed);
+          }
+
+          const res = await fetch("/api/analyze", { method: "POST", body: fd });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Analysis failed (" + res.status + ")");
+
+          renderVerdict(data);
+          setStatus("verifyStatus", "Analysis complete · Pushed live to SOC dashboard.", "ok");
+        } catch (err) {
+          setStatus("verifyStatus", err.message || "Request failed.", "error");
+        } finally {
+          stage.classList.remove("analyzing");
+          el("verifyRecordBtn").disabled = false;
+          el("verifyLabel").innerHTML = "Tap to Record<br/>(5s)";
+        }
+      }
+
+      el("verifyRecordBtn").addEventListener("click", async () => {
+        if (isBusy) return;
+        isBusy = true;
+        el("verifyRecordBtn").disabled = true;
+        setStatus("verifyStatus", "Recording 5 seconds... Speak naturally.", "");
+        try {
+          const { blob, filename } = await captureFiveSeconds({
+            stageId: "verifyStage",
+            countdownId: "verifyCountdown",
+            meterId: "verifyMeter",
+            mimeLabelId: "verifyMime"
+          });
+          await submitVerify(blob, filename);
+        } catch (err) {
+          setStatus("verifyStatus", err.message || "Could not record audio.", "error");
+          el("verifyRecordBtn").disabled = false;
+        } finally {
+          isBusy = false;
+        }
+      });
+
+      el("verifyFileInput").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || isBusy) return;
+        isBusy = true;
+        try {
+          await submitVerify(file, file.name);
+        } finally {
+          e.target.value = "";
+          isBusy = false;
+        }
+      });
+
+      // Live Enroll flow
+      let lastEnrolledName = "";
+
+      async function submitEnroll(audioBlob, filename) {
+        const name = el("enrollName").value.trim();
+        const role = el("enrollRole").value.trim() || "Live Demo Guest";
+        const dept = el("enrollDept").value.trim() || "Stage Verification";
+        const consent = el("enrollConsent").checked;
+        const confirmBox = el("enrollConfirm");
+        confirmBox.className = "enroll-confirm";
+
+        if (!name) {
+          setStatus("enrollStatus", "Enter a Speaker Name before enrolling.", "error");
+          return;
+        }
+        if (!consent) {
+          setStatus("enrollStatus", "Please check the voiceprint consent box first.", "error");
+          return;
+        }
+
+        const stage = el("enrollStage");
+        stage.classList.add("analyzing");
+        el("enrollRecordBtn").disabled = true;
+        el("enrollLabel").innerHTML = "Enrolling<br/>Centroid...";
+        setStatus("enrollStatus", "Extracting 192-dim ECAPA-TDNN voiceprint...", "");
+
+        try {
+          const fd = new FormData();
+          fd.append("name", name);
+          fd.append("role", role);
+          fd.append("department", dept);
+          fd.append("audio_file", audioBlob, filename);
+
+          const res = await fetch("/api/speakers/enroll-audio", { method: "POST", body: fd });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Enrollment failed (" + res.status + ")");
+
+          const enrolledName = (data.speaker && data.speaker.name) || name;
+          lastEnrolledName = enrolledName;
+          el("enrollConfirmText").textContent = "Voiceprint saved & active in RAM! (" + enrolledName + ")";
+          confirmBox.className = "enroll-confirm show";
+          setStatus("enrollStatus", "Centroid live · Tab 1 dropdown updated.", "ok");
+          await refreshSpeakers();
+          await refreshHealth();
+        } catch (err) {
+          setStatus("enrollStatus", err.message || "Enrollment failed.", "error");
+        } finally {
+          stage.classList.remove("analyzing");
+          el("enrollRecordBtn").disabled = false;
+          el("enrollLabel").innerHTML = "Record 5s<br/>Voiceprint";
+        }
+      }
+
+      el("deleteVoiceprintBtn").addEventListener("click", async () => {
+        if (!lastEnrolledName) return;
+        const btn = el("deleteVoiceprintBtn");
+        btn.disabled = true;
+        try {
+          const res = await fetch("/api/speakers/" + encodeURIComponent(lastEnrolledName), {
+            method: "DELETE"
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Delete failed (" + res.status + ")");
+          el("enrollConfirm").className = "enroll-confirm";
+          setStatus("enrollStatus", "Deleted voiceprint '" + lastEnrolledName + "' from disk & RAM.", "ok");
+          lastEnrolledName = "";
+          await refreshSpeakers();
+          await refreshHealth();
+        } catch (err) {
+          setStatus("enrollStatus", err.message || "Could not delete voiceprint.", "error");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      el("enrollRecordBtn").addEventListener("click", async () => {
+        if (isBusy) return;
+        const name = el("enrollName").value.trim();
+        if (!name) {
+          setStatus("enrollStatus", "Enter a Speaker Name first.", "error");
+          el("enrollName").focus();
+          return;
+        }
+        if (!el("enrollConsent").checked) {
+          setStatus("enrollStatus", "Please check the voiceprint consent box first.", "error");
+          return;
+        }
+        isBusy = true;
+        el("enrollRecordBtn").disabled = true;
+        setStatus("enrollStatus", "Recording 5s voiceprint for " + name + "...", "");
+        try {
+          const { blob, filename } = await captureFiveSeconds({
+            stageId: "enrollStage",
+            countdownId: "enrollCountdown",
+            meterId: "enrollMeter"
+          });
+          await submitEnroll(blob, filename);
+        } catch (err) {
+          setStatus("enrollStatus", err.message || "Could not record audio.", "error");
+          el("enrollRecordBtn").disabled = false;
+        } finally {
+          isBusy = false;
+        }
+      });
+
+      el("enrollFileInput").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || isBusy) return;
+        isBusy = true;
+        try {
+          await submitEnroll(file, file.name);
+        } finally {
+          e.target.value = "";
+          isBusy = false;
+        }
+      });
+
+      // Initial boot
+      el("verifyMime").textContent = "MIME: " + (pickSupportedMime() || "default");
+      refreshHealth();
+      refreshSpeakers();
+      setInterval(refreshHealth, 12000);
+    })();
+  </script>
+</body>
+</html>

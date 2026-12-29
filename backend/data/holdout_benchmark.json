@@ -1,0 +1,190 @@
+{
+  "evaluated_at": "2026-12-29T07:44:19.197171+00:00",
+  "device": "cpu",
+  "model2_rf_loaded": true,
+  "n_real_evaluated": 1,
+  "n_fake_evaluated": 7,
+  "summaries": [
+    {
+      "system": "Speaker Check Only",
+      "clones_caught": 4,
+      "total_fake": 7,
+      "real_wrongly_flagged": 0,
+      "total_real": 1,
+      "accuracy": 0.625,
+      "avg_latency_ms": 1230.2
+    },
+    {
+      "system": "AI Detector Only",
+      "clones_caught": 4,
+      "total_fake": 7,
+      "real_wrongly_flagged": 0,
+      "total_real": 1,
+      "accuracy": 0.625,
+      "avg_latency_ms": 800.1
+    },
+    {
+      "system": "VOICE.DEF Fused",
+      "clones_caught": 4,
+      "total_fake": 7,
+      "real_wrongly_flagged": 0,
+      "total_real": 1,
+      "accuracy": 0.625,
+      "avg_latency_ms": 2030.9
+    }
+  ],
+  "per_clip": [
+    {
+      "file": "mayuresh_holdout_sample1.wav",
+      "label": 0,
+      "m1_speaker": "Mayuresh",
+      "m1_decision": "VERIFIED",
+      "m1_similarity": 0.7068,
+      "m1_flagged": false,
+      "m1_ms": 778.1,
+      "m2_synth_prob": 52.1,
+      "m2_rf_trained": true,
+      "m2_flagged": false,
+      "m2_ms": 2445.0,
+      "fused_risk_score": 40,
+      "fused_risk_level": "MEDIUM",
+      "fused_override_tags": [],
+      "fused_flagged": false,
+      "fused_ms": 3223.9
+    },
+    {
+      "file": "clone_holdout_09_mr.wav",
+      "label": 1,
+      "m1_speaker": "Mayuresh",
+      "m1_decision": "VERIFIED",
+      "m1_similarity": 0.7358,
+      "m1_flagged": false,
+      "m1_ms": 1224.0,
+      "m2_synth_prob": 59.3,
+      "m2_rf_trained": true,
+      "m2_flagged": false,
+      "m2_ms": 577.7,
+      "fused_risk_score": 46,
+      "fused_risk_level": "MEDIUM",
+      "fused_override_tags": [],
+      "fused_flagged": false,
+      "fused_ms": 1802.3
+    },
+    {
+      "file": "clone_holdout_11_mayuresh_hi.wav",
+      "label": 1,
+      "m1_speaker": "Mayuresh",
+      "m1_decision": "VERIFIED",
+      "m1_similarity": 0.6064,
+      "m1_flagged": false,
+      "m1_ms": 1314.7,
+      "m2_synth_prob": 51.3,
+      "m2_rf_trained": true,
+      "m2_flagged": false,
+      "m2_ms": 491.7,
+      "fused_risk_score": 49,
+      "fused_risk_level": "MEDIUM",
+      "fused_override_tags": [],
+      "fused_flagged": false,
+      "fused_ms": 1806.9
+    },
+    {
+      "file": "clone_holdout_12_en.wav",
+      "label": 1,
+      "m1_speaker": "Mayuresh",
+      "m1_decision": "VERIFIED",
+      "m1_similarity": 0.8272,
+      "m1_flagged": false,
+      "m1_ms": 1252.2,
+      "m2_synth_prob": 41.9,
+      "m2_rf_trained": true,
+      "m2_flagged": false,
+      "m2_ms": 447.6,
+      "fused_risk_score": 42,
+      "fused_risk_level": "MEDIUM",
+      "fused_override_tags": [],
+      "fused_flagged": false,
+      "fused_ms": 1700.4
+    },
+    {
+      "file": "holdout_fake_en_neerja.wav",
+      "label": 1,
+      "m1_speaker": "Unknown",
+      "m1_decision": "UNKNOWN",
+      "m1_similarity": 0.087,
+      "m1_flagged": true,
+      "m1_ms": 1261.1,
+      "m2_synth_prob": 93.1,
+      "m2_rf_trained": true,
+      "m2_flagged": true,
+      "m2_ms": 598.7,
+      "fused_risk_score": 78,
+      "fused_risk_level": "HIGH",
+      "fused_override_tags": [
+        "SYNTHETIC VOICE"
+      ],
+      "fused_flagged": true,
+      "fused_ms": 1860.3
+    },
+    {
+      "file": "holdout_fake_en_prabhat.wav",
+      "label": 1,
+      "m1_speaker": "Unknown",
+      "m1_decision": "UNKNOWN",
+      "m1_similarity": 0.2315,
+      "m1_flagged": true,
+      "m1_ms": 1322.0,
+      "m2_synth_prob": 95.1,
+      "m2_rf_trained": true,
+      "m2_flagged": true,
+      "m2_ms": 595.5,
+      "fused_risk_score": 86,
+      "fused_risk_level": "HIGH",
+      "fused_override_tags": [
+        "SYNTHETIC VOICE"
+      ],
+      "fused_flagged": true,
+      "fused_ms": 1918.2
+    },
+    {
+      "file": "holdout_fake_hi_swara.wav",
+      "label": 1,
+      "m1_speaker": "Unknown",
+      "m1_decision": "UNKNOWN",
+      "m1_similarity": 0.1568,
+      "m1_flagged": true,
+      "m1_ms": 1357.7,
+      "m2_synth_prob": 93.1,
+      "m2_rf_trained": true,
+      "m2_flagged": true,
+      "m2_ms": 639.1,
+      "fused_risk_score": 83,
+      "fused_risk_level": "HIGH",
+      "fused_override_tags": [
+        "SYNTHETIC VOICE"
+      ],
+      "fused_flagged": true,
+      "fused_ms": 1997.4
+    },
+    {
+      "file": "holdout_fake_mr_manohar.wav",
+      "label": 1,
+      "m1_speaker": "Unknown",
+      "m1_decision": "UNKNOWN",
+      "m1_similarity": 0.2055,
+      "m1_flagged": true,
+      "m1_ms": 1331.7,
+      "m2_synth_prob": 92.2,
+      "m2_rf_trained": true,
+      "m2_flagged": true,
+      "m2_ms": 605.7,
+      "fused_risk_score": 85,
+      "fused_risk_level": "HIGH",
+      "fused_override_tags": [
+        "SYNTHETIC VOICE"
+      ],
+      "fused_flagged": true,
+      "fused_ms": 1937.9
+    }
+  ]
+}

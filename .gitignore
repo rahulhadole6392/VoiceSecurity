@@ -2,7 +2,13 @@
 .venv/
 venv/
 __pycache__/
+**/__pycache__/
 *.py[cod]
+*.pyc
+
+# Pretrained weights & heavy local artifacts
+backend/pretrained_models/
+*.safetensors
 
 # Environment files
 .env
@@ -15,6 +21,7 @@ frontend/node_modules/
 
 # Build output
 dist/
+frontend/dist/
 build/
 
 # Temporary audio / recordings

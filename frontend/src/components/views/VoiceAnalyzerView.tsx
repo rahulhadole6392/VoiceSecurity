@@ -47,13 +47,31 @@ interface VoiceAnalyzerViewProps {
   enrolledSpeakers: EnrolledSpeaker[];
   initialPreset?: DemoPresetCase | null;
   onClearInitialPreset?: () => void;
+  externalRecord?: VoiceAnalysisRecord | null;
+  onClearExternalRecord?: () => void;
 }
+
+type OrgPolicy = 'bank' | 'enterprise' | 'consumer';
+
+const ORG_POLICY_OPTIONS: { id: OrgPolicy; label: string }[] = [
+  { id: 'bank', label: 'Bank / Wire Desk' },
+  { id: 'enterprise', label: 'Enterprise CFO' },
+  { id: 'consumer', label: 'Consumer Shield' }
+];
+
+const CONTEXT_FLAG_OPTIONS: { id: string; label: string }[] = [
+  { id: 'unknown_caller', label: 'Unknown Caller' },
+  { id: 'urgent_money_otp', label: 'Urgent Money / OTP' },
+  { id: 'odd_hour', label: 'Odd-Hour / High-Value' }
+];
 
 export const VoiceAnalyzerView: React.FC<VoiceAnalyzerViewProps> = ({
   onSaveIncident,
   enrolledSpeakers,
   initialPreset,
-  onClearInitialPreset
+  onClearInitialPreset,
+  externalRecord,
+  onClearExternalRecord
 }) => {
   // File & Recording States
   const [audioFile, setAudioFile] = useState<File | null>(null);
@@ -79,11 +97,20 @@ export const VoiceAnalyzerView: React.FC<VoiceAnalyzerViewProps> = ({
     enrolledSpeakers[0]?.id || 'spk-ceo-01'
   );
 
-  // Demo Preset Flag
+  // Demo Preset Flag & Org/Context Controls
   const [activePreset, setActivePreset] = useState<DemoPresetCase | null>(null);
+  const [orgProfile, setOrgProfile] = useState<OrgPolicy>('enterprise');
+  const [contextFlags, setContextFlags] = useState<string[]>([]);
+  const [lastResultIsDemo, setLastResultIsDemo] = useState<boolean>(true);
   const [isSaved, setIsSaved] = useState(false);
   const [customNotes, setCustomNotes] = useState('');
   const [claimedIdentity, setClaimedIdentity] = useState('David Sterling (CEO)');
+
+  const toggleContextFlag = (flagId: string) => {
+    setContextFlags((prev) =>
+      prev.includes(flagId) ? prev.filter((f) => f !== flagId) : [...prev, flagId]
+    );
+  };
 
   // Drag & Drop Highlight
   const [isDragging, setIsDragging] = useState(false);
@@ -96,6 +123,24 @@ export const VoiceAnalyzerView: React.FC<VoiceAnalyzerViewProps> = ({
       if (onClearInitialPreset) onClearInitialPreset();
     }
   }, [initialPreset]);
+
+  // Handle Live Phone-Tap record inspection pushed via SSE
+  useEffect(() => {
+    if (externalRecord) {
+      setActivePreset(null);
+      setAudioBuffer(null);
+      setAudioFile(null);
+      setAudioMetadata(externalRecord.audioMetadata);
+      setFeatures(externalRecord.features);
+      setDeepfakeResult(externalRecord.deepfakeResult);
+      setSpeakerResult(externalRecord.speakerResult);
+      setRiskResult(externalRecord.riskResult);
+      setClaimedIdentity(externalRecord.targetIdentityClaimed || 'Unclaimed');
+      setLastResultIsDemo(!!externalRecord.isDemoData);
+      setIsSaved(true);
+      if (onClearExternalRecord) onClearExternalRecord();
+    }
+  }, [externalRecord]);
 
   // Clean up recording on unmount
   useEffect(() => {
@@ -258,7 +303,9 @@ export const VoiceAnalyzerView: React.FC<VoiceAnalyzerViewProps> = ({
           wavBlob,
           filename,
           selectedSpeakerId,
-          claimedIdentity
+          claimedIdentity,
+          orgProfile,
+          contextFlags
         );
 
         setAnalysisStep('3/5 Processing Backend DSP Features & Spectrogram Matrix...');
@@ -273,6 +320,7 @@ export const VoiceAnalyzerView: React.FC<VoiceAnalyzerViewProps> = ({
         setAnalysisStep('5/5 Finalizing Composite Cyber Risk Score & Defense Protocol...');
         await new Promise((r) => setTimeout(r, 150));
         setRiskResult(backendResult.riskResult);
+        setLastResultIsDemo(!!backendResult.isDemoData);
       } catch (backendErr: any) {
         console.warn('Backend API call failed, falling back to local browser DSP engine:', backendErr);
         
@@ -307,6 +355,7 @@ export const VoiceAnalyzerView: React.FC<VoiceAnalyzerViewProps> = ({
         const riskEng = RiskEngine.getInstance();
         const riskRes = riskEng.evaluateRisk(deepfakeRes, speakerRes);
         setRiskResult(riskRes);
+        setLastResultIsDemo(true);
       }
     } catch (err) {
       console.error('Analysis pipeline failure:', err);
@@ -526,6 +575,53 @@ export const VoiceAnalyzerView: React.FC<VoiceAnalyzerViewProps> = ({
             </div>
           </div>
 
+          {/* Org Policy + Call-Context Controls */}
+          <div className="mt-4 p-3.5 bg-zinc-900 border border-zinc-800 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-mono font-black uppercase tracking-wider text-zinc-400 mr-1 flex items-center gap-1">
+                <Sliders className="w-3 h-3 text-[#e0ff00]" />
+                Org Policy:
+              </span>
+              {ORG_POLICY_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setOrgProfile(opt.id)}
+                  className={`px-2.5 py-1 text-[11px] font-mono font-bold uppercase tracking-wider border transition-all cursor-pointer ${
+                    orgProfile === opt.id
+                      ? 'bg-[#e0ff00] text-black border-[#e0ff00]'
+                      : 'bg-zinc-950 text-zinc-300 border-zinc-700 hover:border-[#e0ff00]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-mono font-black uppercase tracking-wider text-zinc-400 mr-1">
+                Call Context:
+              </span>
+              {CONTEXT_FLAG_OPTIONS.map((flag) => {
+                const active = contextFlags.includes(flag.id);
+                return (
+                  <button
+                    key={flag.id}
+                    type="button"
+                    onClick={() => toggleContextFlag(flag.id)}
+                    className={`px-2.5 py-1 text-[11px] font-mono font-bold border transition-all cursor-pointer ${
+                      active
+                        ? 'bg-[#ff4d00] text-black border-[#ff4d00]'
+                        : 'bg-zinc-950 text-zinc-300 border-zinc-700 hover:border-amber-400'
+                    }`}
+                  >
+                    {flag.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Action Row */}
           <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="text-xs font-mono text-zinc-400 flex items-center gap-2">
@@ -569,6 +665,13 @@ export const VoiceAnalyzerView: React.FC<VoiceAnalyzerViewProps> = ({
       {/* Analysis Results Display */}
       {features && deepfakeResult && speakerResult && riskResult && (
         <div className="space-y-6 animate-in fade-in duration-500">
+          {!lastResultIsDemo && (
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-emerald-950/70 border border-emerald-500/60 text-emerald-300 text-xs font-mono font-bold uppercase tracking-wider">
+              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <span>Raw Audio Purged from RAM · 0 Clips Stored</span>
+            </div>
+          )}
+
           {/* 1. Risk Assessment Banner (Overall Composite Threat) */}
           <RiskAssessmentCard result={riskResult} />
 

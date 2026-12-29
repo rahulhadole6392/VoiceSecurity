@@ -12,6 +12,13 @@ export class BackendApiClient {
   static async checkHealth(): Promise<{
     status: string;
     version?: string;
+    device?: string;
+    models?: {
+      model1_ecapa?: boolean;
+      model2_rf?: boolean;
+      dsp_forensics?: boolean;
+    };
+    enrolled_speakers?: string[];
   } | null> {
 
     try {
@@ -42,11 +49,17 @@ export class BackendApiClient {
   }
 
 
+  static getStreamUrl(): string {
+    return this.baseUrl + '/api/stream';
+  }
+
   static async analyzeAudio(
     audioBlobOrFile: Blob | File,
     filename: string,
     referenceSpeakerId?: string,
-    claimedIdentity?: string
+    claimedIdentity?: string,
+    orgProfile?: 'bank' | 'enterprise' | 'consumer',
+    contextFlags?: string[]
   ): Promise<VoiceAnalysisRecord> {
 
     const formData = new FormData();
@@ -86,6 +99,14 @@ export class BackendApiClient {
         claimedIdentity
       );
 
+    }
+
+    if (orgProfile) {
+      formData.append('org_profile', orgProfile);
+    }
+
+    if (contextFlags && contextFlags.length > 0) {
+      formData.append('context_flags', JSON.stringify(contextFlags));
     }
 
     const response = await fetch(

@@ -1,0 +1,90 @@
+{
+  "spk-rahul": {
+    "id": "spk-rahul",
+    "name": "Rahul",
+    "role": "Member",
+    "department": "Stage Verification",
+    "enrolledAt": 1798528547337,
+    "sampleDuration": 45.08,
+    "features": {
+      "meanPitch": 118.29,
+      "spectralCentroid": 1584.8,
+      "mfccProfile": [
+        -336.8433,
+        105.143,
+        0.5411,
+        28.8561,
+        0.3491,
+        -8.296,
+        -21.6782,
+        -8.3175
+      ]
+    }
+  },
+  "spk-mayuresh": {
+    "id": "spk-mayuresh",
+    "name": "Mayuresh",
+    "role": "Enrolled Speaker",
+    "department": "Multilingual Biometrics",
+    "enrolledAt": 1798528487632,
+    "sampleDuration": 35.95,
+    "features": {
+      "meanPitch": 119.74,
+      "spectralCentroid": 1265.1,
+      "mfccProfile": [
+        -355.3494,
+        115.7669,
+        5.4357,
+        53.5693,
+        2.6697,
+        -13.093,
+        -6.0694,
+        -7.5002
+      ]
+    }
+  },
+  "spk-pranav": {
+    "id": "spk-pranav",
+    "name": "Pranav",
+    "role": "Enrolled Speaker",
+    "department": "Multilingual Biometrics",
+    "enrolledAt": 1798528528446,
+    "sampleDuration": 39.27,
+    "features": {
+      "meanPitch": 121.73,
+      "spectralCentroid": 1268.2,
+      "mfccProfile": [
+        -333.4834,
+        116.9655,
+        26.9127,
+        31.4562,
+        0.3462,
+        -6.5774,
+        -13.0563,
+        -3.7038
+      ]
+    }
+  },
+  "spk-piyush": {
+    "id": "spk-piyush",
+    "name": "Piyush",
+    "role": "Enrolled Speaker",
+    "department": "Multilingual Biometrics",
+    "enrolledAt": 1798528506294,
+    "sampleDuration": 40.83,
+    "features": {
+      "meanPitch": 131.75,
+      "spectralCentroid": 1359.2,
+      "mfccProfile": [
+        -373.5559,
+        115.624,
+        17.9877,
+        40.1474,
+        -2.7899,
+        -4.5088,
+        -18.1925,
+        -11.1042
+      ]
+    }
+  }
+}

@@ -5,15 +5,21 @@ import {
   Clock,
   Sparkles,
   AlertTriangle,
-  Volume2
+  Volume2,
+  Smartphone,
+  Cpu
 } from 'lucide-react';
 import { DEMO_PRESET_CASES, DemoPresetCase } from '../../services/demoPresets';
+import { BackendApiClient } from '../../services/apiClient';
 
 interface HeaderProps {
   activeTab?: string;
   monitoringStatus?: 'NORMAL' | 'ELEVATED' | 'HIGH_ALERT';
   isMicActive?: boolean;
   highRiskCount?: number;
+  sseConnected?: boolean;
+  healthRefreshKey?: number;
+  onOpenPhoneTap?: () => void;
   onSelectPreset?: (preset: DemoPresetCase) => void;
   onLoadPresetCase?: (preset: DemoPresetCase) => void;
   onNavigateIncidents?: () => void;
@@ -24,12 +30,43 @@ export const Header: React.FC<HeaderProps> = ({
   monitoringStatus,
   isMicActive = false,
   highRiskCount = 0,
+  sseConnected = false,
+  healthRefreshKey = 0,
+  onOpenPhoneTap,
   onSelectPreset,
   onLoadPresetCase,
   onNavigateIncidents
 }) => {
   const [timeStr, setTimeStr] = useState<string>('');
   const [showPresetMenu, setShowPresetMenu] = useState(false);
+  const [engineHealth, setEngineHealth] = useState<{
+    model1Ecapa: boolean;
+    model2Rf: boolean;
+    online: boolean;
+  }>({ model1Ecapa: false, model2Rf: false, online: false });
+
+  useEffect(() => {
+    let active = true;
+    const pollHealth = async () => {
+      const h = await BackendApiClient.checkHealth();
+      if (!active) return;
+      if (h && h.models) {
+        setEngineHealth({
+          model1Ecapa: !!h.models.model1_ecapa,
+          model2Rf: !!h.models.model2_rf,
+          online: true
+        });
+      } else {
+        setEngineHealth({ model1Ecapa: false, model2Rf: false, online: false });
+      }
+    };
+    pollHealth();
+    const id = window.setInterval(pollHealth, 15000);
+    return () => {
+      active = false;
+      clearInterval(id);
+    };
+  }, [healthRefreshKey]);
 
   const handlePresetSelect = (preset: DemoPresetCase) => {
     if (onSelectPreset) onSelectPreset(preset);
@@ -91,14 +128,68 @@ export const Header: React.FC<HeaderProps> = ({
           <span className="uppercase text-[11px]">MIC: {isMicActive ? 'RECORDING' : 'STANDBY'}</span>
         </div>
 
-        <div className="hidden xl:flex items-center gap-2 px-3 py-1 brutalist-border bg-zinc-950 text-xs font-mono font-bold tracking-wider text-zinc-500">
-          <Shield className="w-3.5 h-3.5 text-[#e0ff00]" />
-          <span className="uppercase text-[11px]">DEFENSE PROTOCOL: ACTIVE</span>
+        {/* Live Engine Telemetry Pills */}
+        <div className="hidden lg:flex items-center gap-1.5">
+          <div
+            className={`flex items-center gap-1.5 px-2 py-1 brutalist-border text-[10px] font-mono font-black uppercase tracking-wider ${
+              engineHealth.model1Ecapa
+                ? 'bg-emerald-950/60 border-emerald-500/70 text-emerald-300'
+                : 'bg-amber-950/40 border-amber-500/60 text-amber-300'
+            }`}
+            title={engineHealth.model1Ecapa ? 'ECAPA-TDNN loaded in RAM' : 'ECAPA-TDNN loading or offline'}
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                engineHealth.model1Ecapa ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'
+              }`}
+            />
+            <span>ECAPA-TDNN</span>
+          </div>
+
+          <div
+            className={`flex items-center gap-1.5 px-2 py-1 brutalist-border text-[10px] font-mono font-black uppercase tracking-wider ${
+              engineHealth.model2Rf
+                ? 'bg-emerald-950/60 border-emerald-500/70 text-emerald-300'
+                : 'bg-amber-950/40 border-amber-500/60 text-amber-300'
+            }`}
+            title={engineHealth.model2Rf ? 'Trained 400-Tree Random Forest active' : 'Model 2 RF untrained — heuristic fallback active'}
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                engineHealth.model2Rf ? 'bg-emerald-400' : 'bg-amber-400'
+              }`}
+            />
+            <span>{engineHealth.model2Rf ? 'RF-400' : 'HEURISTIC'}</span>
+          </div>
+
+          <div className="flex items-center gap-1 px-2 py-1 brutalist-border bg-zinc-950 border-zinc-700 text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-300">
+            <Cpu className="w-3 h-3 text-[#38BDF8]" />
+            <span>LOCAL CPU</span>
+          </div>
         </div>
       </div>
 
       {/* Right: Actions & Clock */}
       <div className="flex items-center gap-3">
+        {/* Phone Tap QR Button */}
+        {onOpenPhoneTap && (
+          <button
+            onClick={onOpenPhoneTap}
+            className="flex items-center gap-2 px-3 py-1.5 brutalist-border bg-[#0F172A] hover:bg-[#38BDF8] border-[#38BDF8]/70 text-white hover:text-[#04101C] transition-all text-xs font-black uppercase tracking-wider cursor-pointer"
+            title="Open Mobile Phone-Tap QR Code & SSE Status"
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                sseConnected
+                  ? 'bg-emerald-400 shadow-[0_0_6px_#34d399]'
+                  : 'bg-amber-400'
+              }`}
+            />
+            <Smartphone className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Phone Tap</span>
+          </button>
+        )}
+
         {/* Preset Showcase Button */}
         <div className="relative">
           <button
