@@ -384,7 +384,7 @@ def _evaluate_risk_fusion(
 
     if risk_score >= 70:
         overall_risk = "HIGH"
-    elif risk_score >= 40:
+    elif risk_score >= 45:
         overall_risk = "MEDIUM"
     else:
         overall_risk = "LOW"

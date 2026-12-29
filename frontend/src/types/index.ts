@@ -133,7 +133,7 @@ export interface VoiceAnalysisRecord {
 
 export interface SystemSettings {
   highRiskThreshold: number; // default 70
-  mediumRiskThreshold: number; // default 40
+  mediumRiskThreshold: number; // default 45
   noiseGatingEnabled: boolean;
   autoPurgeAudioBuffers: boolean;
   externalApiEndpoint: string;

@@ -52,7 +52,7 @@ export default function App() {
     }
     return {
       highRiskThreshold: 70,
-      mediumRiskThreshold: 40,
+      mediumRiskThreshold: 45,
       externalApiEndpoint: 'http://localhost:8000/api/analyze',
       useExternalModelApi: true,
       autoPurgeAudioBuffers: true,

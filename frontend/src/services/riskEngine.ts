@@ -23,7 +23,7 @@ export class RiskEngine {
   evaluateRisk(
     deepfakeResult: DeepfakeDetectionResult,
     speakerResult: SpeakerVerificationResult,
-    thresholds: { medium: number; high: number } = { medium: 40, high: 70 }
+    thresholds: { medium: number; high: number } = { medium: 45, high: 70 }
   ): RiskAssessmentResult {
     const syntheticProb = deepfakeResult.syntheticProbability;
     const confidence = deepfakeResult.confidence / 100;
