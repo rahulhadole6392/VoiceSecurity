@@ -9,7 +9,8 @@ interface PhoneTapQrModalProps {
 }
 
 const STORAGE_KEY = 'voicedef_mobile_url';
-const DEFAULT_MOBILE_URL = 'http://127.0.0.1:5000/mobile';
+const LEGACY_LOCAL_URL = 'http://127.0.0.1:5000/mobile';
+const DEFAULT_MOBILE_URL = 'https://upgrade-drawn-gate-touch.trycloudflare.com/mobile';
 
 export const PhoneTapQrModal: React.FC<PhoneTapQrModalProps> = ({
   isOpen,
@@ -18,7 +19,11 @@ export const PhoneTapQrModal: React.FC<PhoneTapQrModalProps> = ({
 }) => {
   const [mobileUrl, setMobileUrl] = useState<string>(() => {
     try {
-      return localStorage.getItem(STORAGE_KEY) || DEFAULT_MOBILE_URL;
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved || saved === LEGACY_LOCAL_URL) {
+        return DEFAULT_MOBILE_URL;
+      }
+      return saved;
     } catch {
       return DEFAULT_MOBILE_URL;
     }
